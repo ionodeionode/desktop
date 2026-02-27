@@ -36,14 +36,6 @@ class OWNCLOUDSYNC_EXPORT FolderMetadata : public QObject
         QByteArray encryptedMetadataKey;
     };
 
-    // based on api-version and "version" key in metadata JSON
-    enum MetadataVersion {
-        VersionUndefined = -1,
-        Version1,
-        Version1_2,
-        Version2_0,
-    };
-
     struct UserWithFileDropEntryAccess {
         QString userId;
         QByteArray decryptedFiledropKey;
@@ -89,6 +81,16 @@ public:
         HardwareCertificate,
     };
     Q_ENUM(CertificateType)
+
+    // based on api-version and "version" key in metadata JSON
+    enum class MetadataVersion {
+        VersionUndefined = -1,
+        Version1,
+        Version1_2,
+        Version2_0,
+        Version2_0_OrGreater,
+    };
+    Q_ENUM(MetadataVersion)
 
     FolderMetadata(AccountPtr account, const QString &remoteFolderRoot, FolderType folderType = FolderType::Nested);
     /*
@@ -139,6 +141,8 @@ public:
 
     [[nodiscard]] QByteArray initialMetadata() const;
 
+    static MetadataVersion setupVersionFromExistingMetadata(const QByteArray &metadata);
+
 public slots:
     void addEncryptedFile(const OCC::FolderMetadata::EncryptedFile &f);
     void removeEncryptedFile(const OCC::FolderMetadata::EncryptedFile &f);
@@ -183,8 +187,6 @@ private slots:
 
     void setupExistingMetadata(const QByteArray &metadata);
     void setupExistingMetadataLegacy(const QByteArray &metadata);
-
-    void setupVersionFromExistingMetadata(const QByteArray &metadata);
 
     void startFetchRootE2eeFolderMetadata(const QString &path);
     void slotRootE2eeFolderMetadataReceived(int statusCode, const QString &message);
